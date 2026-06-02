@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis — Travel Optimizer Architecture Diagram</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0B0F19;
+            color: #E2E8F0;
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 1px solid #1E293B;
+            padding-bottom: 30px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        h1 span {
+            color: #3B82F6;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: #94A3B8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Interactive Dashboard Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (min-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 280px 1fr;
+            }
+        }
+
+        /* Control / Info Panel */
+        .sidebar {
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 16px;
+            padding: 24px;
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #F8FAFC;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3B82F6;
+        }
+
+        .mode-selector {
+            background: #1F2937;
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #94A3B8;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active {
+            background: #3B82F6;
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+        }
+
+        .meta-item {
+            margin-bottom: 16px;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: #64748B;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 0.95rem;
+            color: #CBD5E1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Architecture Flow Chart Canvas */
+        .canvas {
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 16px;
+            padding: 40px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.3);
+        }
+
+        /* Flow Layer Block Styles */
+        .layer-block {
+            width: 100%;
+            max-width: 600px;
+            background: #1F2937;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 40px;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+
+        .layer-block:hover {
+            border-color: #3B82F6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .layer-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .layer-tag {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #334155;
+            color: #94A3B8;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 2px 10px;
+            border-radius: 4px;
+            border: 1px solid #475569;
+            text-transform: uppercase;
+        }
+
+        .layer-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Internal sub-grids */
+        .sub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .sub-node {
+            background: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #CBD5E1;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s;
+        }
+
+        .sub-node.highlight {
+            border-color: #10B981;
+            background: rgba(16, 185, 129, 0.05);
+            color: #10B981;
+        }
+
+        .sub-node.accent {
+            border-color: #3B82F6;
+            background: rgba(59, 130, 246, 0.05);
+            color: #60A5FA;
+        }
+
+        /* Directional Connector Arrows */
+        .connector {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 40px;
+            width: 2px;
+            background: linear-gradient(to bottom, #3B82F6, #10B981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .connector::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid #10B981;
+        }
+
+        /* Custom dynamic style adjustments based on active path simulation */
+        .comfort-only {
+            display: none;
+        }
+
+        .active-comfort .comfort-only {
+            display: block;
+        }
+
+        .active-comfort .fastest-only {
+            display: none;
+        }
+
+        /* Route Problem Graph Visualizer Box */
+        .route-viz {
+            background: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .route-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tree-structure {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: #A0AEC0;
+            line-height: 1.8;
+            background: #0B0F19;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #1E293B;
+            overflow-x: auto;
+        }
+
+        .tree-highlight {
+            color: #3B82F6;
+            font-weight: bold;
+        }
+        
+        .tree-success {
+            color: #10B981;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #475569;
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge">System Blueprint v0.1</span>
+        <h1>🤖 Jarvis — <span>Internal Architecture Map</span></h1>
+        <p class="subtitle">A visual layout representing the decision engine, algorithmic criteria, data ingestion normalizers, and lookahead constraints.</p>
+    </header>
+
+    <div class="grid-layout" id="mainDashboard">
+        <!-- Sidebar Controls -->
+        <div class="sidebar">
+            <div class="sidebar-title">Engine State</div>
+            
+            <div class="meta-label">Optimization Goal</div>
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="toggleMode('fastest')">⚡ Fastest</button>
+                <button class="mode-btn" onclick="toggleMode('comfort')">🛋️ Comfort</button>
+            </div>
+
+            <div class="meta-item">
+                <div class="meta-label">Current Route Scope</div>
+                <div class="meta-value" style="color: #F59E0B;">College ➔ Virar Home</div>
+            </div>
+
+            <div class="meta-item">
+                <div class="meta-label">Engine Core</div>
+                <div class="meta-value">Dijkstra + Buffers</div>
+            </div>
+
+            <div class="meta-item">
+                <div class="meta-label">Lookahead Rule</div>
+                <div class="meta-value" id="ruleState">⏱️ &ge; 8 Min Buffer</div>
+            </div>
+
+            <div class="meta-item" style="margin-top: 30px; padding-top: 15px; border-top: 1px dashed #1E293B;">
+                <div class="meta-label">Tech Stack</div>
+                <div class="meta-value" style="font-size:0.8rem; color: #94A3B8; line-height: 1.4;">
+                    • FastAPI (Python)<br>
+                    • SQLite Cache<br>
+                    • Oracle Cloud VPS<br>
+                    • React PWA Frontend
+                </div>
+            </div>
+        </div>
+
+        <!-- System Pipeline Canvas -->
+        <div class="canvas">
+            
+            <!-- LAYER 1: DATA INGESTION -->
+            <div class="layer-block">
+                <div class="layer-tag">Layer 1</div>
+                <div class="layer-title">📡 Data Layer (Ingestion)</div>
+                <p style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 12px;">Polls feeds instantly or falls back safely depending on availability.</p>
+                <div class="sub-grid">
+                    <div class="sub-node highlight">🚌 BEST Bus API</div>
+                    <div class="sub-node highlight">🚆 WR Train Live</div>
+                    <div class="sub-node accent">📂 GTFS Fallback</div>
+                </div>
+                <div class="connector"></div>
+            </div>
+
+            <!-- LAYER 2: NORMALIZATION -->
+            <div class="layer-block">
+                <div class="layer-tag">Layer 2</div>
+                <div class="layer-title">🔀 Normalizer Engine</div>
+                <p style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 12px;">Transforms disparate structures into a standardized edge-weight timeline matrix.</p>
+                <div class="sub-grid">
+                    <div class="sub-node">Base Client Base</div>
+                    <div class="sub-node">Schema Uniformity</div>
+                    <div class="sub-node">Schedule Cache</div>
+                </div>
+                <div class="connector"></div>
+            </div>
+
+            <!-- LAYER 3: DECISION CORES -->
+            <div class="layer-block" style="border-color: #3B82F6; background: #1E2640;">
+                <div class="layer-tag" style="background:#3B82F6; color:white;">Layer 3 (Core)</div>
+                <div class="layer-title">🧠 Decision & Scoring Engine</div>
+                <p style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 12px;">Applies Dijkstra execution sequence combined with real-time route graph configurations.</p>
+                
+                <div class="sub-grid">
+                    <div class="sub-node accent" id="coreMetricNode">Weight Metric: Time</div>
+                    <div class="sub-node">Platform Validation</div>
+                    <div class="sub-node">Lookahead Edge Solver</div>
+                </div>
+
+                <div style="margin-top: 12px; background: #111827; padding: 10px; border-radius: 6px; border: 1px solid #334155;">
+                    <span style="font-size: 0.75rem; font-family:'JetBrains Mono'; text-transform:uppercase; color:#E2E8F0; display:block; margin-bottom:4px;">Active Cost Evaluation Function:</span>
+                    <code id="algoFormula" style="font-family:'JetBrains Mono'; font-size:0.8rem; color:#60A5FA;">Cost = Edge_Transit_Time</code>
+                </div>
+                <div class="connector"></div>
+            </div>
+
+            <!-- LAYER 4: DELIVERY INTERFACES -->
+            <div class="layer-block">
+                <div class="layer-tag">Layer 4</div>
+                <div class="layer-title">🌐 API & Client Interface</div>
+                <p style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 12px;">Delivers top 2 parsed routing alternatives instantly under 150ms.</p>
+                <div class="sub-grid">
+                    <div class="sub-node highlight">FastAPI Endpoint</div>
+                    <div class="sub-node">React PWA Application</div>
+                    <div class="sub-node">Telegram Bot (/now)</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Graph Problem Solver View -->
+    <div class="route-viz">
+        <div class="route-title">🗺️ Route Graph Combinatorial Resolution Matrix</div>
+        <p style="font-size: 0.9rem; color: #94A3B8; margin-bottom: 15px;">How Jarvis maps internal routing weight options out of the source college gate:</p>
+        <div class="tree-structure">
+🏫 College Gate<br>
+&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;├── 🚌 Bus ➔ <span class="tree-highlight">Malad Station Node</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🚆 Virar Slow Train (All platforms)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🚆 BHY Fast Train (Lookahead dependent)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🚆 Vasai Road Local Train<br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 🚆 Borivali Fast (Platform 2 / 3)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;└── 🚌 Bus ➔ <span class="tree-success">Borivali Station Node</span> (Bypass option)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🚆 Virar Slow / Fast Train Combo<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🚆 Bhayandar Dedicated Local<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 🚆 Double Fast Dahanu Local Express
+        </div>
+    </div>
+
+    <footer>
+        Designed for Jarvis Travel Optimization System Protocol · Built by Siddhi
+    </footer>
+</div>
+
+<script>
+    function toggleMode(mode) {
+        const buttons = document.querySelectorAll('.mode-btn');
+        const coreMetricNode = document.getElementById('coreMetricNode');
+        const algoFormula = document.getElementById('algoFormula');
+        const ruleState = document.getElementById('ruleState');
+        const mainDashboard = document.getElementById('mainDashboard');
+
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        if(mode === 'fastest') {
+            event.target.classList.add('active');
+            coreMetricNode.innerText = 'Weight Metric: Time';
+            algoFormula.innerText = 'Cost = Edge_Transit_Time';
+            ruleState.innerText = '⏱️ ≥ 8 Min Buffer';
+            ruleState.style.color = '#CBD5E1';
+            mainDashboard.classList.remove('active-comfort');
+        } else if(mode === 'comfort') {
+            event.target.classList.add('active');
+            coreMetricNode.innerText = 'Weight: Mixed Heuristic';
+            algoFormula.innerText = 'Cost = Time + Crowd_Score - Seat_Probability';
+            ruleState.innerText = '🛋️ Maximize Seating';
+            ruleState.style.color = '#10B981';
+            mainDashboard.classList.add('active-comfort');
+        }
+    }
+</script>
+
+</body>
+</html>

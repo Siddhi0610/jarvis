@@ -108,8 +108,11 @@ See `jarvis-architecture.html` for the full interactive visual diagram.
 Jarvis uses two types of data sources:
 
 Primary sources — live bus and train data 
-Fallback sources — public GTFS feeds from BEST and Western Railway. 
+
+Fallback sources — public GTFS feeds from BEST and Western Railway.
+
 The engine layer never cares which source is active — swapping is a one-line config change.
+
 ---
 🛠️ Tech Stack           ------>                   What	Tool
 
